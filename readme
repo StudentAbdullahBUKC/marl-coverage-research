@@ -1,0 +1,39 @@
+# Centralized vs Decentralized Training in MARL: The Fog of War Paradox
+
+This repository contains the codebase, experimental data, and documentation for a comparative study between Independent Proximal Policy Optimization (IPPO) and Multi-Agent Proximal Policy Optimization (MAPPO) in cooperative multi-agent environments. 
+
+The core research objective is to mathematically evaluate whether Centralized Training with Decentralized Execution (CTDE) provides a tangible advantage over independent local learning under both full and partial observability constraints.
+
+##  Executive Summary
+Experiments were conducted using the PettingZoo Multi-Particle Environment (MPE) `simple_spread` scenario across 2 million timesteps. The data reveals critical failure modes in standard MAPPO architectures:
+
+1. **Full Observability (IPPO > MAPPO):** IPPO significantly outperforms MAPPO. The 54-dimensional global state causes MAPPO to collapse into a degenerate "huddle" strategy, proving that centralized critics are inefficient and actively harmful for simple, fully visible state spaces.
+2. **Partial Observability / Fog of War (The Blind Paradox):** When vision is heavily restricted to a local radius, blind IPPO agents cluster and suffer massive collision rates. Blind MAPPO utilizes its centralized critic to successfully learn collision avoidance, but actively harms task performance by teaching a "scatter" policy, completely missing the spatial landmarks.
+3. **Architectural Conclusion:** Feeding a masked global state to a standard Multi-Layer Perceptron (MLP) critic is insufficient for solving partial observability in MARL. The data indicates a strict requirement for Recurrent Neural Networks (RNN/LSTM) to build temporal memory when global states are obscured by fog-of-war mechanics.
+
+For a detailed breakdown of the theoretical background, methodology, and comprehensive analysis of the metrics, please read the included `MARL_Project_Documentation.docx`.
+
+## Repository Structure
+
+```text
+marl-coverage/
+│
+├── envs/                       # Environment wrappers and memory bypasses
+│   ├── simple_spread_env.py    # Base environment factory and physics metric recorder
+│   ├── mappo_wrapper.py        # Global state (God-View) injector for CTDE
+│   ├── fog_of_war_wrapper.py   # Partial observability mask (radius-based)
+│   └── metrics_buffer.py       # Global RAM stick for unbreakable data logging
+│
+├── training/                   # Model training and execution scripts
+│   ├── train_mappo.py          # MAPPO Full Observability baseline
+│   ├── train_ippo_blind.py     # IPPO Fog of War experiment
+│   ├── train_mappo_blind.py    # MAPPO Fog of War experiment
+│   └── metrics_factory.py      # Custom SB3 callback for data extraction
+│
+├── plots/                      # Data visualization
+│   ├── paper plots.py          # Generates smoothed, publication-ready graphs
+│   └── results/                # Output directory for generated .png files
+│
+├── logs/                       # TensorBoard event files (Ignored in Git)
+├── models/                     # Saved PyTorch models (Ignored in Git)
+└── README.md
