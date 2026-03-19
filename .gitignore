@@ -1,0 +1,30 @@
+Centralized vs Decentralized Training in MARL:
+This repository contains the code and experimental data comparing Independent PPO (IPPO) and Multi-Agent PPO (MAPPO) using the PettingZoo MPE simple_spread environment.
+
+Core Objective: To test whether Centralized Training with Decentralized Execution (CTDE) provides a mathematical advantage over independent local learning under both full and partial observability constraints.
+
+Key Findings:
+
+Full Observability: IPPO significantly outperforms MAPPO. The 54-dimensional global state causes MAPPO to collapse into a degenerate "huddle" strategy, proving that centralized critics are inefficient for simple, fully visible state spaces.
+
+Partial Observability (Fog of War): When vision is heavily restricted, blind IPPO agents cluster and suffer massive collision rates. Blind MAPPO uses its centralized critic to successfully learn collision avoidance, but actively harms task performance by teaching a "scatter" policy, completely missing the landmarks.
+
+This project proves that feeding a masked global state to a standard MLP critic is insufficient for solving partial observability in MARL, exposing the hard requirement for recurrent memory architectures.
+
+# IDEs
+.idea/
+.vscode/
+
+# Python Cache
+__pycache__/
+*.pyc
+
+# Environments
+venv/
+env/
+.env
+
+# Project Specific Data
+logs/
+models/
+plots/results/
